@@ -25,12 +25,12 @@ const ControlBar: React.FC<ControlBarProps> = ({ onSelectTask, onToggleRun }) =>
     <div className="flex items-center justify-between px-4 h-12 border-b border-border bg-level2 shrink-0">
       <div className="flex items-center gap-2">
         <select 
-          className="bg-level1 border border-border rounded text-sm px-3 py-1.5 min-w-[200px] text-foreground outline-none focus:ring-1 focus:ring-primary appearance-none cursor-pointer"
+          className="bg-background border border-border rounded text-sm px-3 py-1.5 min-w-[200px] text-foreground outline-none focus:ring-1 focus:ring-primary appearance-none cursor-pointer"
           value={activeTask || ''}
           onChange={(e) => onSelectTask(e.target.value)}
         >
-           <option value="" className="text-muted-foreground">Select a File...</option>
-           {allFiles.map(t => <option key={t.path} value={t.path} className="text-foreground">{t.path}</option>)}
+           <option value="" className="bg-background text-muted-foreground">Select a File...</option>
+           {allFiles.map(t => <option key={t.path} value={t.path} className="bg-background text-foreground">{t.path}</option>)}
         </select>
       </div>
       
@@ -38,7 +38,7 @@ const ControlBar: React.FC<ControlBarProps> = ({ onSelectTask, onToggleRun }) =>
         className={cn(
           "flex items-center gap-2 px-4 py-1.5 rounded text-sm font-medium transition-colors border",
           !activeTask && "opacity-50 cursor-not-allowed border-transparent bg-muted text-muted-foreground",
-          activeTask && isRunning && "border-destructive text-destructive bg-transparent hover:bg-destructive hover:text-destructive-foreground",
+          activeTask && isRunning && "border-destructive text-destructive bg-transparent hover:bg-destructive/10 active:bg-destructive active:text-destructive-foreground",
           activeTask && !isRunning && "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90"
         )}
         onClick={onToggleRun}

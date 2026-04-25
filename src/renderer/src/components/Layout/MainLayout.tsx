@@ -26,6 +26,9 @@ const MainLayout: React.FC<{
     if (activeTask && consoleHeight < 100) {
       setConsoleHeight(200);
     }
+    if (isRunning && consoleHeight < 200) {
+      setConsoleHeight(250);
+    }
   }, [activeTask, isRunning]);
 
   const handleSidebarResize = (delta: number) => {

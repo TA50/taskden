@@ -23,8 +23,8 @@ const EditorView: React.FC<EditorViewProps> = ({ onSaveContent, onOpenPrompt, on
             <div 
               key={tab} 
               className={cn(
-                "flex items-center gap-2 px-3 py-2 text-sm cursor-pointer border-r border-border min-w-[120px] max-w-[200px] group transition-colors",
-                activeTask === tab ? "bg-level2 text-foreground border-b-0 -mb-[1px] z-10" : "bg-transparent text-muted-foreground hover:bg-level2/50"
+                "flex items-center gap-2 px-3 py-2 text-sm cursor-pointer border-r border-border min-w-[120px] max-w-[200px] group transition-colors rounded-none",
+                activeTask === tab ? "bg-background text-foreground border-b-0 -mb-[1px] z-10" : "bg-transparent text-muted-foreground hover:bg-level2/50"
               )}
               onClick={() => onSelectTab(tab)}
             >
@@ -47,7 +47,7 @@ const EditorView: React.FC<EditorViewProps> = ({ onSaveContent, onOpenPrompt, on
         <div className="h-0.5 w-full bg-primary pulse-border shrink-0 z-20 absolute top-0 left-0" style={openTabs.length > 0 ? { top: '37px' } : {}} />
       )}
       {!activeTask ? (
-        <div className="flex flex-col items-center justify-center flex-1 text-muted-foreground gap-4">
+        <div className="flex flex-col items-center justify-center flex-1 bg-background text-muted-foreground gap-4">
           <div>Open a Task configuration to edit.</div>
           {workspace && (
             <button 
@@ -59,7 +59,7 @@ const EditorView: React.FC<EditorViewProps> = ({ onSaveContent, onOpenPrompt, on
           )}
         </div>
       ) : (
-         <div className="flex-1 p-3">
+         <div className="flex-1 p-3 bg-background">
            <Editor
              height="100%"
              defaultLanguage="yaml"

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The display name of the task"
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional context or documentation for the task"
+    },
+    "executor": {
+      "type": "string",
+      "description": "The executable to run (e.g., bash, pwsh, node)",
+      "enum": ["bash", "sh", "zsh", "pwsh", "powershell", "node", "python", "docker"]
+    },
+    "workingDirectory": {
+      "type": "string",
+      "description": "The directory to run the command in, relative to the workspace root"
+    },
+    "command": {
+      "type": "string",
+      "description": "The command or script to execute"
+    },
+    "arguments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of command-line arguments"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Environment variables to inject"
+    }
+  },
+  "required": ["name", "executor", "command"]
+}

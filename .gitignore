@@ -120,3 +120,4 @@ fabric.properties
 dist/
 .idea/
 
+node_modules

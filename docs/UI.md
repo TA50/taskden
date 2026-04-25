@@ -1,65 +1,84 @@
 # UI Specification: TaskDen
 
 ## 1. Overview
-The TaskDen UI is designed to be a lightweight, developer-centric interface that mirrors the "Workspace" paradigm found in modern IDEs. The primary focus is on quick task selection, configuration editing, and real-time execution feedback.
+The TaskDen UI is a lightweight, developer-centric interface mirroring the "Workspace" paradigm of modern IDEs. It follows a **Minimalist-Industrial** approach, prioritizing high information density and technical precision to ensure complex workflows remain manageable.
 
 ## 2. Layout Structure
-The application follows a classic three-pane layout:
+The application follows a classic three-pane layout with adjustable sections, built on a **high-density hierarchical grid** using a 4px base unit.
 
-*   **Sidebar (Left):** File Explorer for the active Workspace.
-*   **Main Area (Center):** Tabbed interface for the Monaco YAML editor.
-*   **Utility Bar (Top):** Task selection and global execution controls.
-*   **Console (Bottom):** Integrated terminal-like view for process output.
+*   **Sidebar (Left):** File Explorer for the active Workspace. Uses a Level 1 (Panel) background.
+*   **Main Area (Center):** Contains the Control Bar and the Monaco YAML editor. Uses a Level 2 (Active Editor) background.
+*   **Console (Bottom):** Integrated terminal-like view for process output. Uses Level 0 (Canvas) background.
+*   **Status Bar (Bottom):** A persistent 24px-high footer displaying application status and workspace path.
 
 ## 3. Component Details
 
 ### 3.1 Sidebar: File Explorer
-*   **Purpose:** Displays the directory structure of the opened Workspace.
-*   **Features:**
-    *   Visual indicators for YAML files (Task files).
-    *   Folder nesting and toggling.
-    *   Right-click context menu for File CRUD (New, Rename, Delete).
+*   **Purpose:** Displays a flattened list of recognized task files (YAML files) and folders.
+*   **Design:** High-density list items (28px height) with 12px indentations for nesting.
+*   **Visual Indicators:** 
+    *   Color-coded icons for file extensions (.yml, .yaml).
+    *   Active task files are indicated by a 2px **Electric Purple** left-border.
+*   **Hover Actions:** 1px "ghost border" brightens on hover. Icons appear for New Task, New File, New Folder, Rename, and Delete.
 
 ### 3.2 Header: Control Bar
-*   **Task Selector Dropdown:**
-    *   Searches the Workspace for all `.yaml` or `.task.yaml` files.
-    *   Allows the user to select a task to run, regardless of which file is currently open in the editor.
-*   **Global Run Button:**
-    *   Triggers the `spawn` process for the currently selected Task.
-    *   Changes to a "Stop/Kill" icon (red) when a process is active.
-*   **Workspace Toggle:** Button to open or change the root folder.
+*   **Task Selector Dropdown:** Lists all identified tasks.
+*   **Action Buttons:**
+    *   **Run Button:** Solid **Success Green** fill with a Play icon.
+    *   **Stop Button:** Ghost border in **Danger Red**, becoming solid on press. Square icon.
+    *   Dynamically toggles based on task status.
 
 ### 3.3 Main Content: Editor
-*   **Integration:** Monaco Editor (via `@monaco-editor/react`).
+*   **Integration:** Monaco Editor.
 *   **Functionality:**
-    *   Syntax highlighting for YAML.
-    *   Auto-save or dirty-state indicators on tabs.
-    *   Validation against the Task YAML Schema.
+    *   **Tabbed Interface:** Minimalist tabs with no shadows; active tab anchored to the container.
+    *   **YAML Syntax Highlighting:** Uses the system accent palette.
+    *   **Visual Feedback:** A thin 2px **Primary Purple** pulsing execution bar appears at the top of the panel during task runs.
+    *   **Spacing:** 12px gutters within the content area.
 
 ### 3.4 Bottom Panel: Console View
 *   **Features:**
-    *   Real-time streaming of `stdout` and `stderr`.
-    *   Color-coded output (standard for `stdout`, red/bold for `stderr`).
-    *   "Clear Console" action.
-    *   "Scroll to Bottom" toggle.
-    *   Exit code notification (e.g., "Process finished with exit code 0").
+    *   **Segmented Control:** Used for switching between "Console", "Terminal", and "Debug" views.
+    *   **Real-time Streaming:** Monospaced output in a Level 0 background.
+    *   **Color-coded Output:** Semantic colors for success, error, and system messages.
+    *   **Control Actions:** Clear Console and Scroll to Bottom toggle.
 
-## 4. Interaction Design
+## 4. Visual Style
 
-### 4.1 Running a Task
-1.  User selects a Workspace folder.
-2.  User chooses a Task from the **Task Selector Dropdown**.
-3.  User clicks the **Run** button.
-4.  The **Console** expands (if collapsed) and begins streaming output.
-5.  The **Run** button transforms into a **Terminate** button.
+### 4.1 Theme & Palette
+The interface uses a strictly **Dark Mode** "Midnight-Zinc" spectrum to reduce eye strain.
 
-### 4.2 Editing a Task
-1.  User clicks a YAML file in the **Sidebar**.
-2.  The file opens in a new tab in the **Monaco Editor**.
-3.  Changes are validated against the schema.
-4.  Saving the file updates the execution context immediately.
+| Token | Hex | Usage |
+| :--- | :--- | :--- |
+| **Primary (Electric Purple)** | `#8B5CF6` | Active states, primary highlights |
+| **Success (Emerald Green)** | `#10B981` | Run buttons, successful logs |
+| **Danger (Scarlet Red)** | `#EF4444` | Stop buttons, errors, destructive actions |
+| **Canvas (Level 0)** | `#0b1326` | Base background, Console, sunken inputs |
+| **Panels (Level 1)** | `#171f33` | Sidebar, secondary panels |
+| **Editor (Level 2)** | `#1d243a` | Main workspace area |
+| **Surface (Level 3)** | `#2d3449` | Overlays, modals |
 
-## 5. Visual Style
-*   **Theme:** Dark mode by default (Slate/Zinc palette).
-*   **Typography:** Monospace fonts for the Editor and Console (`Fira Code`, `JetBrains Mono`, or system default).
-*   **Feedback:** Toast notifications for file system errors or process startup failures.
+### 4.2 Typography
+A dual-font strategy balances technical character with legibility.
+
+*   **Headings:** **Space Grotesk**. Geometric and futuristic for structural titles.
+*   **UI Text:** **Inter**. High clarity for dense information.
+*   **Code/Terminal:** **Monospace Stack** (Fira Code, JetBrains Mono, or system default).
+*   **Metadata:** `label-caps` (Inter, 10px, Bold, Uppercase) for paths and keys.
+
+### 4.3 Elevation & Depth
+Depth is conveyed through **Tonal Layering** and **Subtle Outlines** instead of shadows:
+*   1px dividers or tonal shifts separate logical sections.
+*   Overlays use a 1px border with a 10px-15px backdrop blur.
+*   Interactive elements use 1px "ghost borders" that brighten on interaction.
+
+### 4.4 Shapes
+*   **Radius:** A strictly functional **4px (Soft)** radius is applied to buttons, inputs, and cards.
+*   **Docking:** Active tabs and status indicators use `0px` bottom radius to appear integrated with their containers.
+
+## 5. Interaction Design
+(Unchanged from previous specification, ensuring alignment with the new visual cues like the pulsing execution bar and color-coded buttons.)
+
+## 6. Pending Features
+*   **Quick Selection (Fuzzy Search):** Command palette for rapid task navigation.
+*   **Theme Support:** Potential for additional high-contrast or specialized developer themes.

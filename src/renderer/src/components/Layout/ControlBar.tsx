@@ -1,6 +1,7 @@
 import React from 'react';
 import { Play, Square } from 'lucide-react';
 import { useStore } from '../../store/useStore';
+import { cn } from '../../lib/utils';
 
 interface ControlBarProps {
   onSelectTask: (path: string) => void;
@@ -21,22 +22,29 @@ const ControlBar: React.FC<ControlBarProps> = ({ onSelectTask, onToggleRun }) =>
   const allFiles = flattenFiles(tasks);
 
   return (
-    <div className="utility-bar">
-      <select 
-        className="task-selector"
-        value={activeTask || ''}
-        onChange={(e) => onSelectTask(e.target.value)}
-      >
-         <option value="">Select a File...</option>
-         {allFiles.map(t => <option key={t.path} value={t.path}>{t.path}</option>)}
-      </select>
+    <div className="flex items-center justify-between px-4 h-12 border-b border-border bg-level2 shrink-0">
+      <div className="flex items-center gap-2">
+        <select 
+          className="bg-level1 border border-border rounded text-sm px-3 py-1.5 min-w-[200px] text-foreground outline-none focus:ring-1 focus:ring-primary appearance-none cursor-pointer"
+          value={activeTask || ''}
+          onChange={(e) => onSelectTask(e.target.value)}
+        >
+           <option value="" className="text-muted-foreground">Select a File...</option>
+           {allFiles.map(t => <option key={t.path} value={t.path} className="text-foreground">{t.path}</option>)}
+        </select>
+      </div>
       
       <button 
-        className={isRunning ? 'danger' : 'primary'}
+        className={cn(
+          "flex items-center gap-2 px-4 py-1.5 rounded text-sm font-medium transition-colors border",
+          !activeTask && "opacity-50 cursor-not-allowed border-transparent bg-muted text-muted-foreground",
+          activeTask && isRunning && "border-destructive text-destructive bg-transparent hover:bg-destructive hover:text-destructive-foreground",
+          activeTask && !isRunning && "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90"
+        )}
         onClick={onToggleRun}
         disabled={!activeTask}
       >
-        {isRunning ? <Square size={14} /> : <Play size={14} />}
+        {isRunning ? <Square size={14} className={cn(isRunning ? "" : "fill-current")} /> : <Play size={14} className="fill-current" />}
         {isRunning ? 'Stop' : 'Run'}
       </button>
     </div>

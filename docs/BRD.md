@@ -6,6 +6,9 @@
 *   **Organization:** WardenStack
 *   **Description:** A standalone desktop utility acting as a local runner and configuration manager. It abstracts CLI execution into a GUI, allowing developers to configure, organize, and execute local scripts using version-controllable YAML files ("Tasks"). It utilizes a Workspace (folder-based) paradigm similar to VS Code and JetBrains IDEs.
 
+### Current Status
+As of the latest Product Alignment Meeting (refer to `docs/meeting-notes/product-alignment-meeting.md`), an active implementation exists in the `src/` directory. This BRD has been updated to reflect the current technical stack and implementation status.
+
 ## 2. Business Goals
 
 *   **Centralize Execution:** Provide a single desktop interface to run local scripts and CLI tools without a full IDE overhead.
@@ -38,14 +41,14 @@
 *   **Offline Operation:** Zero internet connectivity required to function or execute tools.
 *   **Portability:** YAML Tasks must be standalone for easy commit to Git repositories.
 
-## 6. Technical Stack (Updated)
+## 6. Technical Stack
 
 *   **Application Framework:** Electron (Node.js backend, Chromium frontend).
 *   **UI Framework:** React with TypeScript (industry standard for complex Electron UIs).
 *   **Editor Integration:** Native Monaco Editor integration (via `@monaco-editor/react`) for robust YAML syntax highlighting and validation.
-*   **YAML Parsing:** `js-yaml` or `yaml` npm packages.
+*   **YAML Parsing:** `js-yaml` npm package.
 *   **Execution Engine:** Node.js `child_process` (specifically `spawn`) to execute OS-level commands, stream `stdout`/`stderr` asynchronously, and manage process lifecycles.
-*   **State Management:** React Context or Zustand for frontend state; Electron IPC (Inter-Process Communication) for bridging the UI with the file system and execution engine.
+*   **State Management:** Zustand (`useStore`) for frontend state; Electron IPC (Inter-Process Communication) for bridging the UI with the file system and execution engine.
 
 ## 7. Task YAML Schema
 

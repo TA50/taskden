@@ -3,6 +3,8 @@
 ## 1. Overview
 This audit details the expected features of the TaskDen locally-hosted runner utility, cross-referenced with concrete use cases. The goal is to ensure business objectives align with functional deliverables.
 
+**Note:** This audit reflects updates made following the Product Alignment Meeting (refer to `docs/meeting-notes/product-alignment-meeting.md`). An active implementation now exists in the `src/` directory, and the Business Requirements Document (`docs/BRD.md`) has been updated to reflect the current state of the project.
+
 ## 2. Feature Definitions & Use Cases
 
 ### Feature 1: Workspace Initialization & Management

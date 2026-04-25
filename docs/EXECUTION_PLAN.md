@@ -1,70 +1,106 @@
-# Master Execution Plan: TaskDen
+### Master Execution Plan for Documentation Alignment
 
-**Version:** 1.0.0
-**Project Lead:** Conductor
-**Strategic Blueprint:** Planner
+**Objective:** Align project documentation (`BRD.md`, `UI.md`, `Architecture.md`, `Test_Suite.md`, `Security_Audit.md`, `PM_Audit.md`, `UX_Report.md`) with the active implementation in `src/` and create an `Implementation_Progress_Report.md`. This plan ensures all documentation reflects the current state of development and provides a clear roadmap for the remaining documentation tasks.
 
-## 1. Project Overview
-TaskDen is a desktop utility for executing local scripts via YAML configurations. This plan outlines the sequential milestones required to build a secure, performant, and visually polished prototype.
-
-## 2. Phase 1: Foundation & Security Baseline
-*   **Goal:** Establish the project structure and harden the Electron environment.
-*   **Tasks:**
-    *   Initialize `electron-vite` project with React and TypeScript.
-    *   Configure `main/index.ts` with strict security: `contextIsolation: true`, `nodeIntegration: false`.
-    *   Implement `preload/index.ts` bridge with initial "Hello World" IPC.
-    *   Set up CSS environment (Vanilla CSS as per mandates).
-*   **Handoff:** Secure Electron window and functional IPC bridge.
-
-## 2. Phase 2: Workspace & Core Layout
-*   **Goal:** Build the primary UI shell and file system interactivity.
-*   **Tasks:**
-    *   Implement Three-Pane Layout (Sidebar, Main, Bottom) with draggable resizers.
-    *   Create **Zustand Store** to manage: `activeWorkspace`, `fileTree`, `openTabs`.
-    *   Develop **Sidebar (File Explorer)**:
-        *   Directory traversal via Node FS.
-        *   Task file detection (matching `.task.yaml` or `.yaml`).
-        *   Visual icons for Task files vs. others.
-    *   Implement "Open Workspace" dialog in the Main process.
-*   **Handoff:** A navigable workspace explorer with basic layout controls.
-
-## 3. Phase 3: Editor & YAML Integration
-*   **Goal:** Enable task configuration management with syntax highlighting.
-*   **Tasks:**
-    *   Integrate `@monaco-editor/react`.
-    *   Implement tabbed editing system (switching between multiple YAML files).
-    *   Add YAML schema validation in the Editor.
-    *   Enable Auto-save or "Save" button with IPC persistence to the local file system.
-*   **Handoff:** A robust YAML editor capable of modifying local task files.
-
-## 4. Phase 4: Execution Engine & Console
-*   **Goal:** The "Heart" of the app—running tasks and capturing output.
-*   **Tasks:**
-    *   **Main Process:** Implement `child_process.spawn` manager.
-    *   **IPC Bridge:** Create `run-task` and `kill-task` events.
-    *   **IPC Bridge:** Create `stdout/stderr` stream event to pipe data to the renderer.
-    *   **Console UI (Bottom Panel):**
-        *   Real-time text streaming.
-        *   Color-coding for `stderr` (red).
-        *   "Scroll to bottom" toggle and "Clear" button.
-    *   **Header UI:** Implement "Task Selector Dropdown" and "Run/Terminate" toggle button.
-*   **Handoff:** Functional execution of local scripts with live feedback.
-
-## 5. Phase 5: Refinement & Validation
-*   **Goal:** UX polish and comprehensive testing.
-*   **Tasks:**
-    *   Add "Execution Pulse" animation in the Header.
-    *   Implement Toast notifications for process failures.
-    *   Write **Unit Tests** for YAML parsing and path resolution.
-    *   Write **Integration Tests** for the IPC bridge.
-    *   Execute **E2E Tests** (Playwright) on Linux, Windows, and macOS.
-*   **Handoff:** A production-ready prototype verified against all BRD/UI specs.
-
-## 3. Critical Constraints & Mandates
-1.  **Safety:** Never run a task automatically. Always require a user click.
-2.  **Sanitization:** Sanitize all Console output to prevent XSS.
-3.  **Pathing:** Resolve all `workingDirectory` paths relative to the Workspace root.
-4.  **Aesthetics:** Ensure high visual impact (monospaced fonts, dark mode, consistent spacing).
+**Context:** The `product-alignment-meeting` confirmed active implementation in `src/`. This plan assumes that initial development has occurred, and documentation needs to catch up or be refined based on the implemented features.
 
 ---
-**Plan finalized and ready for Conductor delegation.**
+
+### Phase 1: Initial Assessment & Reporting (Cross-Functional)
+
+**Duration:** 1-2 days
+
+1.  **@fullstack-engineer: Create `docs/Implementation_Progress_Report.md`**
+    *   **Goal:** Summarize the current state of the build, key implemented components within `src/`, significant design choices made during implementation, and any notable deviations from initial `BRD.md` or `UI.md`.
+    *   **Dependencies:** Access to `src/` codebase.
+    *   **Handoff:** `docs/Implementation_Progress_Report.md` to all teams for reference.
+
+2.  **@product-manager: Initial Review and Audit Plan**
+    *   **Goal:** Review `docs/Implementation_Progress_Report.md` and begin planning updates for `BRD.md` and `PM_Audit.md`. Identify areas where implemented features diverge from business requirements and prioritize necessary BRD updates.
+    *   **Dependencies:** `docs/BRD.md`, `docs/Implementation_Progress_Report.md`.
+
+3.  **@ux-expert: Initial UI/UX Review Plan**
+    *   **Goal:** Review `docs/Implementation_Progress_Report.md` and begin planning for updating `docs/UI.md` and `docs/UX_Report.md` to reflect actual implemented UI/UX and identify any discrepancies or areas for improvement.
+    *   **Dependencies:** `docs/UI.md`, `src/` UI codebase, `docs/Implementation_Progress_Report.md`.
+
+4.  **@team-lead: Architectural Review Plan**
+    *   **Goal:** Review `docs/Implementation_Progress_Report.md` and `src/` codebase to identify significant technical decisions and architectural patterns implemented. Plan for updating `docs/Architecture.md`.
+    *   **Dependencies:** `docs/Architecture.md`, `src/` codebase, `docs/Implementation_Progress_Report.md`.
+
+5.  **@test-engineer: Test Strategy Review Plan**
+    *   **Goal:** Review `src/` codebase and `docs/Implementation_Progress_Report.md` to understand the implemented features. Plan for updating `docs/Test_Suite.md` with relevant test coverage and strategies.
+    *   **Dependencies:** `src/` codebase, `docs/Test_Suite.md`, `docs/Implementation_Progress_Report.md`.
+
+6.  **@security-audit: Security Review Plan for `child_process.spawn` and IPC**
+    *   **Goal:** Review `src/` codebase, specifically focusing on `child_process.spawn` usage and Inter-Process Communication (IPC) mechanisms. Plan for updating `docs/Security_Audit.md` with findings and recommendations.
+    *   **Dependencies:** `src/` codebase (especially `main/index.ts`, `main/ipcHandlers/`, `main/utils/taskRunner.ts`), `docs/Security_Audit.md`.
+
+---
+
+### Phase 2: Documentation Updates (Concurrent & Iterative)
+
+**Duration:** 3-5 days (iterative, ongoing with development)
+
+1.  **@fullstack-engineer: Assist Documentation Efforts**
+    *   **Goal:** Be available to clarify implementation details, provide code snippets, and assist other agents in understanding the `src/` codebase as they update their respective documents.
+    *   **Handoff:** Ongoing support and information sharing.
+
+2.  **@product-manager: Update `docs/BRD.md` and `docs/PM_Audit.md`**
+    *   **Goal:** Ensure `BRD.md` accurately reflects implemented features and any changes to business requirements. Update `PM_Audit.md` with an assessment of how well the implementation aligns with product goals and identify any gaps.
+    *   **Tasks:**
+        *   Cross-reference `docs/Implementation_Progress_Report.md` and `src/` with `docs/BRD.md`.
+        *   Update functional and non-functional requirements in `BRD.md` to reflect current state.
+        *   Document any new business decisions or scope changes that occurred during implementation.
+        *   Detail product alignment findings and recommendations in `docs/PM_Audit.md`.
+    *   **Handoff:** Updated `docs/BRD.md` and `docs/PM_Audit.md`.
+
+3.  **@ux-expert: Update `docs/UI.md` and `docs/UX_Report.md`**
+    *   **Goal:** Document the actual implemented UI/UX in `UI.md` and provide a comprehensive `UX_Report.md` based on current state.
+    *   **Tasks:**
+        *   Review `src/renderer/src/components/` to understand implemented UI components.
+        *   Update `docs/UI.md` with current layouts, component specifications, and interaction details.
+        *   Document observed user flows and potential UX improvements in `docs/UX_Report.md`.
+        *   Highlight any deviations from the initial `docs/UI.md` and their impact.
+    *   **Handoff:** Updated `docs/UI.md` and `docs/UX_Report.md`.
+
+4.  **@team-lead: Update `docs/Architecture.md`**
+    *   **Goal:** Document the finalized technical architecture, design patterns, and critical technical decisions made during implementation.
+    *   **Tasks:**
+        *   Analyze `src/` for core architectural patterns (e.g., Electron main/renderer process communication, state management in `src/renderer/src/store/useStore.ts`).
+        *   Detail the usage of `child_process.spawn` in `main/utils/taskRunner.ts` and its implications.
+        *   Document technical stack details, library choices, and major component interactions.
+        *   Update diagrams or add new ones to visually represent the architecture.
+    *   **Handoff:** Updated `docs/Architecture.md`.
+
+5.  **@test-engineer: Update `docs/Test_Suite.md`**
+    *   **Goal:** Outline the testing strategy, current test coverage, and any new tests or frameworks introduced.
+    *   **Tasks:**
+        *   Review `src/` for existing tests (e.g., `src/main/utils/taskRunner.test.ts`).
+        *   Define test scope for new and existing features, including unit, integration, and E2E tests.
+        *   Document testing tools, environments, and CI/CD integration.
+        *   Outline strategies for testing `child_process.spawn` and IPC.
+        *   Update code coverage metrics and plans for improvement.
+    *   **Handoff:** Updated `docs/Test_Suite.md`.
+
+6.  **@security-audit: Update `docs/Security_Audit.md`**
+    *   **Goal:** Provide a comprehensive security assessment focusing on `child_process.spawn` and IPC, and identify potential vulnerabilities or required mitigations.
+    *   **Tasks:**
+        *   Analyze `src/main/utils/taskRunner.ts` for safe usage of `child_process.spawn`, input sanitization, and command injection prevention.
+        *   Review IPC handlers (`src/main/ipcHandlers/`) for secure communication patterns and data validation.
+        *   Identify potential attack vectors related to external command execution and data exchange between processes.
+        *   Document security findings, risk levels, and recommended mitigations.
+    *   **Handoff:** Updated `docs/Security_Audit.md`.
+
+---
+
+### Phase 3: Review & Finalization
+
+**Duration:** 1 day
+
+1.  **Cross-functional Review:** All agents review each other's updated documentation to ensure consistency, accuracy, and completeness across the project.
+2.  **Consolidate Feedback:** Address any conflicts or discrepancies found during the review.
+3.  **Final Approval:** All documentation is finalized and approved.
+
+---
+
+**Output:** `docs/EXECUTION_PLAN.md`

@@ -193,21 +193,21 @@ function App() {
 
       {/* Prompt Modal */}
       {promptContext && (
-        <div className="modal-overlay">
-          <div className="modal-container">
-            <h3 className="modal-title">New {promptContext} Name</h3>
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-level1 border border-border p-6 rounded-md w-80 shadow-2xl flex flex-col gap-4">
+            <h3 className="text-sm font-medium text-foreground capitalize">New {promptContext} Name</h3>
             <input 
               autoFocus
-              className="modal-input"
+              className="w-full bg-level2 border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
               type="text" 
               placeholder={promptContext === 'task' ? "e.g. build.yaml" : promptContext === 'folder' ? "e.g. scripts" : "e.g. test.sh"}
               value={promptValue} 
               onChange={(e) => setPromptValue(e.target.value)} 
               onKeyDown={(e) => e.key === 'Enter' && confirmCreate()}
             />
-            <div className="modal-actions">
-              <button onClick={() => setPromptContext(null)}>Cancel</button>
-              <button className="primary" onClick={confirmCreate}>Create</button>
+            <div className="flex justify-end gap-2 mt-2">
+              <button className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground hover:bg-level2 rounded transition-colors" onClick={() => setPromptContext(null)}>Cancel</button>
+              <button className="px-3 py-1.5 text-sm bg-primary text-primary-foreground hover:bg-primary/90 rounded transition-colors font-medium" onClick={confirmCreate}>Create</button>
             </div>
           </div>
         </div>

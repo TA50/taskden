@@ -1,13 +1,14 @@
 # Architecture Document: TaskDen
 
 ## 1. System Overview
-TaskDen is a desktop application conceptualized as a localized task runner. To fulfill cross-platform functional requirements without network dependencies, the application will be built on the **Electron JS** framework.
+TaskDen is a desktop application conceptualized as a localized task runner. To fulfill cross-platform functional requirements without network dependencies, the application is built on the **Electron JS** framework.
 
 ## 2. Core Technologies
 *   **Container/Backend:** Electron (Node.js runtime, V8 Engine).
 *   **Frontend UI:** React.js via TypeScript.
 *   **Code Editor Component:** Monaco Editor (`@monaco-editor/react`).
 *   **Configuration Parsing:** `js-yaml`.
+*   **State Management:** Zustand.
 
 ## 3. Architectural Design
 
@@ -17,22 +18,37 @@ We adhere to Electron's standard separation of concerns:
 *   **Renderer Process (Chromium/React):** Manages the entire visual presentation (Three-pane layout: Explorer, Editor, Console) and User state.
 
 ### 3.2 Inter-Process Communication (IPC) Bridge
-With `contextIsolation` fully enabled for security, React will communicate with the Node layer via a secure `preload.js` bridge exposing specific APIs:
-*   `window.api.readWorkspace(path)`
-*   `window.api.saveTask(path, content)`
-*   `window.api.runTask(taskId)`
-*   `window.api.killTask(processId)`
-*   `window.api.onConsoleStream(callback(data))`
+With `contextIsolation` fully enabled for security, React communicates with the Node layer via a secure `preload.js` bridge exposing specific APIs. The exposed APIs encompass workspace management, file operations, process execution, and a dedicated stream for real-time console output:
+*   `window.api.selectWorkspace()`
+*   `window.api.listTasks(path)`
+*   `window.api.saveTask(path, filename, content)`
+*   `window.api.readTask(path, filename)`
+*   `window.api.runTask(path, filename)`
+*   `window.api.stopTask()`
+*   `window.api.createResource(path, name, isFolder)`
+*   `window.api.renameResource(path, oldName, newName)`
+*   `window.api.deleteResource(path, name)`
+*   `window.api.onConsoleData(callback(data))`
 
-### 3.3 Execution Engine (The Core mechanism)
-*   When "Run" is triggered, the Renderer sends the parsed YAML task structure to the Main process.
-*   Main uses Node's `child_process.spawn()`.
-*   The `executor` (e.g., `bash`, `pwsh`) is launched with the defined `arguments`, `workingDirectory`, and `environment`.
-*   `process.stdout.on('data')` and `process.stderr.on('data')` are piped through an IPC event channel down to the React frontend in real-time.
+The `onConsoleData` bridge ensures only a single listener is maintained (`ipcRenderer.removeAllListeners('console-data')` before registering) to prevent memory leaks and duplicate outputs.
 
-### 3.4 State Management
-For complex multi-pane states (such as managing open tabs, current active task, and active workspace), the front-end will rely on a centralized state solution like **Zustand**. 
-*   **Store:** Holds active workspace path, array of file nodes, open tabs, currently active tab, currently executing process ID, and console history buffer.
+### 3.3 Execution Engine & `taskRunner` Utility
+The core execution logic resides in the `taskRunner` utility and the IPC `run-task` handler.
+*   **Parsing (`parseTaskConfig`):** The YAML content is parsed using `js-yaml`. It validates and extracts necessary fields like `name`, `executor`, `command`, `workingDirectory`, `arguments`, and `environment`.
+*   **Preparation (`prepareExecution`):** Implements "smart interpretation". If the executor is a known shell (`bash`, `sh`, `zsh`, `pwsh`) and the command is an inline script (doesn't contain `.`), the engine automatically formats the command into an inline script array using the `-c` flag, safely quoting arguments that contain spaces.
+*   **Execution:** The `run-task` IPC handler calls Node's `child_process.spawn()`, passing the prepared arguments and setting the current working directory (`cwd`) relative to the workspace path.
+*   **Lifecycle Management:** Any previously running task is forcefully terminated (`SIGTERM`) before launching a new one to guarantee only one task runs concurrently.
+*   **Streaming Output:** `process.stdout.on('data')` and `process.stderr.on('data')` streams are piped through the IPC `console-data` channel down to the React frontend in real-time, categorized by output type (`stdout`, `stderr`, `exit`).
+
+### 3.4 State Management (Zustand)
+The React frontend leverages **Zustand** for centralized and lightweight state management. The global store handles complex multi-pane synchronization, avoiding prop-drilling.
+
+**Store Responsibilities:**
+*   **Workspace state:** Holds the active `workspace` path and recursively fetches `tasks` (a nested `FileNode` structure parsed by `walkDir`).
+*   **Editor state:** Manages `openTabs` (array of file paths), `activeTask`, and the current `editorContent`.
+*   **Execution state:** Tracks `isRunning` status.
+*   **Console state:** Manages `consoleLogs` as a categorized history buffer (`type: 'stdout' | 'stderr' | 'exit'`).
+*   **UI state:** Manages transient notifications through a `toasts` array system.
 
 ## 4. Diagrammatic Flow (Execution Flow)
 ```mermaid
@@ -40,22 +56,27 @@ sequenceDiagram
     participant UI (React)
     participant Preload (Bridge)
     participant Main (Node)
+    participant taskRunner
     participant OS (Terminal)
 
-    UI->>Preload: executeTask({ executor, command })
-    Preload->>Main: ipcMain.handle('execute')
-    Main->>OS: spawn(executor, args, env)
+    UI->>Preload: runTask(workspacePath, filename)
+    Preload->>Main: ipcMain.handle('run-task')
+    Main->>taskRunner: parseTaskConfig(content)
+    taskRunner-->>Main: TaskConfig object
+    Main->>taskRunner: prepareExecution(workspacePath, config)
+    taskRunner-->>Main: { execBase, args, cwd }
+    Main->>OS: spawn(execBase, args, env)
     OS-->>Main: process ID generated
-    Main-->>Preload: return PID
+    Main-->>Preload: return true
     Preload-->>UI: Update UI to "Running" state
     
     loop Real-time Output
         OS-->>Main: stdout/stderr chunks
-        Main-->>Preload: ipcRenderer.send('stream', chunk)
-        Preload-->>UI: Append to React Console State
+        Main-->>Preload: webContents.send('console-data', { type, text })
+        Preload-->>UI: useStore.addConsoleLog()
     end
     
     OS-->>Main: Process Entry (Exit Code)
-    Main-->>Preload: ipcRenderer.send('process-exit', code)
+    Main-->>Preload: webContents.send('console-data', { type: 'exit', text: code })
     Preload-->>UI: Update UI (Reset Run button)
 ```

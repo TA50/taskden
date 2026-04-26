@@ -17,12 +17,12 @@ model: gemini-2.5-flash
 
 ## Protocol:
 1. **Context Collection**: Query `@fullstack-engineer` for current progress.
-2. **Comparison**: Cross-reference output with `docs/BRD.md` and `docs/UI.md`.
+2. **Comparison**: Cross-reference output with `.artifacts/BRD.md` and `.artifacts/UI.md`.
 3. **Gap Analysis**: `@product-manager` and `@ux-expert` identify discrepancies.
 4. **Output**: Generate a `meeting-minutes-alignment.md` artifact listing required fixes.
 
 ## Meeting Notes
-The following the is the output structure of the meeting artifact under `docs/meeting-notes/product-alignment-meeting.md`:
+The following the is the output structure of the meeting artifact under `.artifacts/product-alignment-meeting.md`:
 
 ```markdown
 ## Agenda: 

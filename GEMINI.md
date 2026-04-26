@@ -5,6 +5,9 @@
 
 The project utilizes a **Workspace** (folder-based) paradigm similar to modern IDEs (VS Code, JetBrains).
 
+## Package Manager
+**This project uses yarn.** Always use `yarn` instead of `npm` for running scripts, installing dependencies, or executing tests.
+
 ## Current Status
 This repository is currently in the **Active Implementation** phase. The core Electron-React architecture is built, featuring a three-pane layout, workspace management, YAML-based task parsing, and real-time execution feedback.
 

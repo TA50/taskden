@@ -1,6 +1,7 @@
 import yaml from 'js-yaml';
 import { spawn, ChildProcess } from 'child_process';
 import { resolve, join } from 'path';
+import { validateYaml } from './validation';
 
 export interface TaskConfig {
   name: string;
@@ -12,12 +13,11 @@ export interface TaskConfig {
 }
 
 export function parseTaskConfig(content: string): TaskConfig {
-  const doc = yaml.load(content) as any;
-  if (!doc || typeof doc !== 'object') throw new Error("Invalid YAML content");
-  if (!doc.name) throw new Error("Missing task name");
-  if (!doc.executor) throw new Error("Missing executor");
-  if (!doc.command) throw new Error("Missing command");
-  return doc as TaskConfig;
+  const validation = validateYaml(content);
+  if (!validation.success) {
+    throw new Error(validation.errors.join('\n'));
+  }
+  return yaml.load(content) as TaskConfig;
 }
 
 export function prepareExecution(workspacePath: string, config: TaskConfig) {

@@ -4,16 +4,44 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import fs from 'fs'
 import { spawn, ChildProcess } from 'child_process'
 import { parseTaskConfig, prepareExecution } from './utils/taskRunner'
+import { validateYaml } from './utils/validation'
+import { settingsManager } from './utils/settings'
 
 let activeProcess: ChildProcess | null = null;
 let activeWindow: BrowserWindow | null = null;
 
-ipcMain.handle('select-workspace', async (event) => {
+ipcMain.handle('get-app-version', () => {
+  return app.getVersion();
+});
+
+ipcMain.handle('get-settings', () => {
+  return settingsManager.getSettings();
+});
+
+ipcMain.handle('add-recent-workspace', (_, path) => {
+  settingsManager.addRecentWorkspace(path);
+});
+
+ipcMain.handle('clear-recent-workspaces', () => {
+  settingsManager.clearRecentWorkspaces();
+});
+
+ipcMain.handle('validate-task', async (_, content) => {
+  return validateYaml(content);
+});
+
+ipcMain.handle('select-workspace', async (event, pathOverride?: string) => {
+  if (pathOverride) {
+    settingsManager.addRecentWorkspace(pathOverride);
+    return pathOverride;
+  }
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window) return null;
   const result = await dialog.showOpenDialog(window, { properties: ['openDirectory'] })
   if (result.canceled) return null
-  return result.filePaths[0]
+  const selectedPath = result.filePaths[0];
+  settingsManager.addRecentWorkspace(selectedPath);
+  return selectedPath
 })
 
 interface FileNode {
@@ -71,7 +99,9 @@ ipcMain.handle('create-resource', async (_, workspacePath, name, isFolder) => {
 
 ipcMain.handle('rename-resource', async (_, workspacePath, oldName, newName) => {
   try {
-    fs.renameSync(resolve(workspacePath, oldName), resolve(workspacePath, newName));
+    const targetPath = resolve(workspacePath, newName);
+    const targetDir = resolve(workspacePath, oldName).split(/[/\\]/).slice(0, -1).join('/');
+    fs.renameSync(resolve(workspacePath, oldName), targetPath);
     return true;
   } catch (err) {
     return false;
@@ -83,6 +113,29 @@ ipcMain.handle('delete-resource', async (_, workspacePath, name) => {
     fs.rmSync(resolve(workspacePath, name), { recursive: true, force: true });
     return true;
   } catch (err) {
+    return false;
+  }
+});
+
+ipcMain.handle('move-resource', async (_, workspacePath, oldPath, newParentPath) => {
+  try {
+    const source = resolve(workspacePath, oldPath);
+    const targetDir = resolve(workspacePath, newParentPath);
+    const fileName = oldPath.split(/[/\\]/).pop() || '';
+    const target = join(targetDir, fileName);
+
+    // Safety checks
+    if (!fs.existsSync(source)) return false;
+    if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) return false;
+    if (source === target) return true; // Already there
+    
+    // Prevent moving a folder into itself
+    if (target.startsWith(source + resolve('/')) || target === source) return false;
+
+    fs.renameSync(source, target);
+    return true;
+  } catch (err) {
+    console.error('Move resource failed:', err);
     return false;
   }
 });
@@ -124,7 +177,13 @@ ipcMain.handle('run-task', async (_, workspacePath, filename) => {
 
     activeProcess = spawn(execBase, args, { 
       cwd, 
-      env: { ...process.env, ...(config.environment || {}) },
+      env: { 
+        ...process.env, 
+        FORCE_COLOR: '1',
+        CLICOLOR_FORCE: '1',
+        TERM: 'xterm-256color',
+        ...(config.environment || {}) 
+      },
       shell: false
     });
 
@@ -141,8 +200,14 @@ ipcMain.handle('run-task', async (_, workspacePath, filename) => {
       activeWindow?.webContents.send('console-data', { type: 'stderr', text: data.toString() });
     });
 
-    activeProcess.on('close', (code) => {
-      activeWindow?.webContents.send('console-data', { type: 'exit', text: `\n[Process exited with code ${code}]\n` });
+    activeProcess.on('close', (code, signal) => {
+      let message = `\n[Process exited with code ${code}]\n`;
+      if (code === null && signal) {
+        message = `\n[Task terminated by signal ${signal}]\n`;
+      } else if (code === null) {
+        message = `\n[Task terminated]\n`;
+      }
+      activeWindow?.webContents.send('console-data', { type: 'exit', text: message });
       activeProcess = null;
     });
 

@@ -23,7 +23,7 @@ arguments: ["hello"]
 executor: "bash"
 command: "echo"
 `;
-      expect(() => parseTaskConfig(yaml)).toThrow("Missing task name");
+      expect(() => parseTaskConfig(yaml)).toThrow('Missing required attribute: "name"');
     });
 
     it('should throw error for invalid YAML', () => {

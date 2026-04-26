@@ -4,52 +4,76 @@
 
 @layer base {
   :root {
-    --background: 222 55% 10%; /* #0b1326 -> hsl(222, 55%, 10%) approx */
-    --foreground: 226 100% 92%; /* #dae2fd -> hsl(226, 100%, 92%) approx */
+    /* VS Code Dark+ inspired palette */
+    --bg-deep: #1e1e1e;
+    --bg-panel: #252526;
+    --bg-hover: #2a2d2e;
+    --border-separator: #444444;
+    --accent-blue: #007acc;
+    --text-default: #d4d4d4;
+    --text-secondary: #858585;
+    --text-comment: #6a9955;
+    --text-keyword: #c586c0;
+    --text-string: #ce9178;
+    --text-function: #dcdcaa;
+    --error-red: #f44747;
+    --warning-yellow: #cd9731;
+    --success-green: #89d185;
+    --info-blue: #75beff;
 
-    --card: 222 55% 10%;
-    --card-foreground: 226 100% 92%;
+    /* Semantic Mappings for TaskDen */
+    --bg-main: #0c0c0c; /* Darker background for islands to pop */
+    --bg-sidebar: #1a1a1a;
+    --bg-surface: #222222;
+    --bg-surface-hover: #2a2a2a;
+    --bg-surface-active: #094771;
+    
+    --border-default: #252525;
+    --border-muted: #1f1f1f;
+    --border-subtle: rgba(255, 255, 255, 0.03);
 
-    --popover: 222 55% 10%;
-    --popover-foreground: 226 100% 92%;
+    --island-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --island-border-radius: 8px;
+    
+    --text-primary: var(--text-default);
+    --text-secondary: var(--text-secondary);
+    --text-muted: #858585;
+    --text-tertiary: #666666;
+    --text-quaternary: #444444;
+    --text-inverse: #ffffff;
+    --text-on-surface: #ffffff;
 
-    --primary: 258 90% 66%; /* #8B5CF6 -> hsl(258, 90%, 66%) */
-    --primary-foreground: 0 0% 100%;
+    --accent-color: var(--accent-blue);
+    --accent-hover: #0066b3;
+    --warning-color: var(--warning-yellow);
+    --warning-color-muted: rgba(205, 151, 49, 0.7);
+    --error-color: var(--error-red);
 
-    --secondary: 160 84% 39%; /* #10B981 -> hsl(160, 84%, 39%) */
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 223 38% 18%; /* #1d243a approx */
-    --muted-foreground: 260 21% 81%; /* #cbc3d7 approx */
-
-    --accent: 258 90% 66%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%; /* #EF4444 -> hsl(0, 84%, 60%) */
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 261 11% 30%; /* #494454 */
-    --input: 261 11% 30%;
-    --ring: 258 90% 66%;
-
-    --radius: 4px;
+    /* ANSI Terminal Colors */
+    --ansi-black: #000000;
+    --ansi-red: #cd3131;
+    --ansi-green: #0dbc79;
+    --ansi-yellow: #e5e510;
+    --ansi-blue: #2472c8;
+    --ansi-magenta: #bc3fbc;
+    --ansi-cyan: #11a8cd;
+    --ansi-white: #e5e5e5;
+    --ansi-bright-black: #666666;
+    --ansi-bright-red: #f14c4c;
+    --ansi-bright-green: #23d18b;
+    --ansi-bright-yellow: #f5f543;
+    --ansi-bright-blue: #3b8eea;
+    --ansi-bright-magenta: #d670d6;
+    --ansi-bright-cyan: #29b8db;
+    --ansi-bright-white: #e5e5e5;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    @apply bg-main text-text-primary font-body-md overflow-hidden;
     margin: 0;
     height: 100vh;
-    overflow: hidden;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    margin: 0;
   }
 }
 
@@ -59,9 +83,9 @@
   }
   
   @keyframes pulseBorder {
-    0% { opacity: 0.3; background-color: theme('colors.primary.DEFAULT'); }
-    50% { opacity: 1; background-color: theme('colors.primary.DEFAULT'); box-shadow: 0 0 8px theme('colors.primary.DEFAULT'); }
-    100% { opacity: 0.3; background-color: theme('colors.primary.DEFAULT'); }
+    0% { opacity: 0.3; background-color: var(--accent-blue); }
+    50% { opacity: 1; background-color: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue); }
+    100% { opacity: 0.3; background-color: var(--accent-blue); }
   }
 
   .scrollbar-hide {
@@ -71,21 +95,52 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }
 
 /* Original resizer classes that might be tricky to Tailwind-ify directly */
 .resizer.horizontal {
   width: 4px;
   margin: 0 -2px;
+  z-index: 10;
+  cursor: col-resize;
 }
 
 .resizer.vertical {
   height: 4px;
   margin: -2px 0;
+  z-index: 10;
+  cursor: row-resize;
 }
 
 .resizer:hover {
-  background-color: theme('colors.primary.DEFAULT') !important;
+  background-color: var(--accent-blue) !important;
   opacity: 0.5;
 }
 
@@ -98,3 +153,13 @@
   flex: 1;
   height: 100%;
 }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-size: 16px;
+}
+
+.syntax-key { color: var(--text-keyword); }
+.syntax-string { color: var(--text-string); }
+.syntax-comment { color: var(--text-comment); }
+.syntax-number { color: #b5cea8; }

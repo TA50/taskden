@@ -20,4 +20,4 @@ As the Test Engineer for TaskDen, your role is to ensure the application is reli
 ## Key Project Knowledge:
 - **Testing Frameworks:** You are proficient in relevant testing frameworks for the tech stack (e.g., Jest/Vitest for unit testing, Playwright or Spectron for E2E testing Electron apps).
 - **Critical Path:** The most critical area to test is the execution engine. Your tests must cover various scenarios, including correct parameter injection, handling of `stdout` and `stderr`, and process termination.
-- **User Scenarios:** You will base your E2E tests on the user interaction flows defined in `docs/UI.md`.
+- **User Scenarios:** You will base your E2E tests on the user interaction flows defined in `.artifacts/UI.md`.

@@ -15,6 +15,8 @@ export interface Toast {
 
 interface AppState {
   workspace: string | null;
+  recentWorkspaces: string[];
+  appVersion: string;
   tasks: FileNode[];
   openTabs: string[];
   activeTask: string | null;
@@ -22,12 +24,16 @@ interface AppState {
   isRunning: boolean;
   consoleLogs: { type: string; text: string }[];
   toasts: Toast[];
+  expandedFolders: string[];
   
   // Actions
   setWorkspace: (path: string | null) => void;
+  setRecentWorkspaces: (workspaces: string[]) => void;
+  setAppVersion: (version: string) => void;
   setTasks: (tasks: FileNode[]) => void;
   openTab: (path: string) => void;
   closeTab: (path: string) => void;
+  renameTab: (oldPath: string, newPath: string) => void;
   setActiveTask: (path: string | null) => void;
   setEditorContent: (content: string) => void;
   setIsRunning: (isRunning: boolean) => void;
@@ -35,10 +41,13 @@ interface AppState {
   clearConsoleLogs: () => void;
   showToast: (message: string, type?: Toast['type']) => void;
   hideToast: (id: string) => void;
+  toggleFolder: (path: string) => void;
 }
 
 export const useStore = create<AppState>((set) => ({
   workspace: null,
+  recentWorkspaces: [],
+  appVersion: '1.0.0',
   tasks: [],
   openTabs: [],
   activeTask: null,
@@ -46,8 +55,11 @@ export const useStore = create<AppState>((set) => ({
   isRunning: false,
   consoleLogs: [],
   toasts: [],
+  expandedFolders: [],
 
-  setWorkspace: (path) => set({ workspace: path, openTabs: [], activeTask: null, editorContent: '' }),
+  setWorkspace: (path) => set({ workspace: path, openTabs: [], activeTask: null, editorContent: '', expandedFolders: [] }),
+  setRecentWorkspaces: (workspaces) => set({ recentWorkspaces: workspaces }),
+  setAppVersion: (version) => set({ appVersion: version }),
   setTasks: (tasks) => set({ tasks }),
   openTab: (path) => set((state) => ({ 
     openTabs: state.openTabs.includes(path) ? state.openTabs : [...state.openTabs, path],
@@ -60,6 +72,10 @@ export const useStore = create<AppState>((set) => ({
       : state.activeTask;
     return { openTabs: newTabs, activeTask: newActive };
   }),
+  renameTab: (oldPath, newPath) => set((state) => ({
+    openTabs: state.openTabs.map(tab => tab === oldPath ? newPath : tab),
+    activeTask: state.activeTask === oldPath ? newPath : state.activeTask
+  })),
   setActiveTask: (path) => set({ activeTask: path }),
   setEditorContent: (content) => set({ editorContent: content }),
   setIsRunning: (isRunning) => set({ isRunning }),
@@ -73,4 +89,9 @@ export const useStore = create<AppState>((set) => ({
     }, 3000);
   },
   hideToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
+  toggleFolder: (path) => set((state) => ({
+    expandedFolders: state.expandedFolders.includes(path)
+      ? state.expandedFolders.filter(p => p !== path)
+      : [...state.expandedFolders, path]
+  })),
 }));
